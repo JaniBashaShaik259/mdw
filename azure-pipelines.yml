@@ -1,0 +1,122 @@
+# Starter pipeline
+# Start with a minimal pipeline that you can customize to build and deploy your code.
+# Add steps that build, run tests, deploy, and more:
+# https://aka.ms/yaml
+
+trigger:
+- main
+
+variables:
+- group: databricks_variables
+- name: repo_dev_path
+  value: /Workspace/Users/janibashashaik917@gmail.com/DEV-Databricks-CICID-GitRepo
+- name: repo_stg_path
+  value: /Workspace/Users/janibashashaik917@gmail.com/STG-Databricks-CICID-GitRepo
+- name: repo_prod_path
+  value: /Workspace/Users/janibashashaik917@gmail.com/PROD-Databricks-CICID-GitRepo
+- name: python.version
+  value: '3.10'
+
+stages:
+#-------------------------------------------
+# CONTINUOUS INTEGRATION
+#-------------------------------------------
+- stage: CI
+  displayName: "Continuous Integration"
+  jobs:
+  - job: build
+    displayName: "CI Build"
+    pool:
+      vmImage: ubuntu-latest
+    steps:
+    - checkout: self
+    - task: UsePythonVersion@0
+      inputs:
+        versionSpec: '$(python.version)'
+    - script: |
+        echo "CI stage completed. No build artifacts needed for Databricks repo sync."
+      displayName: "CI Placeholder"
+
+#-------------------------------------------
+# DEPLOY TO DEV
+#-------------------------------------------
+- stage: Deploy_DEV
+  displayName: "Deploy to DEV Env"
+  dependsOn: CI
+  jobs:
+  - job: deploy_dev
+    pool:
+      vmImage: ubuntu-latest
+    steps:
+    - checkout: self
+    - task: UsePythonVersion@0
+      inputs:
+        versionSpec: '$(python.version)'
+    - script: pip install databricks-cli
+      displayName: "Install Databricks CLI"
+    - script: |
+        branch=$(Build.SourceBranchName)
+        databricks configure --token <<EOF
+        $(dev_token)
+        EOF
+        databricks repos update "$(repo_dev_path)" --branch "$branch"
+      env:
+        DATABRICKS_HOST: $(DEV_DEPLOYMENT_TARGET_URL)
+        DATABRICKS_TOKEN: $(DEV_DEPLOYMENT_TARGET_TOKEN)
+      displayName: "Update Databricks Repo (DEV)"
+
+#-------------------------------------------
+# DEPLOY TO STAGING
+#-------------------------------------------
+- stage: Deploy_STAGING
+  displayName: "Deploy to STAGING"
+  dependsOn: Deploy_DEV
+  jobs:
+  - job: deploy_stg
+    pool:
+      vmImage: ubuntu-latest
+    steps:
+    - checkout: self
+    - task: UsePythonVersion@0
+      inputs:
+        versionSpec: '$(python.version)'
+    - script: pip install databricks-cli
+      displayName: "Install Databricks CLI"
+    - script: |
+        branch=$(Build.SourceBranchName)
+        databricks configure --token <<EOF
+        $(stg_token)
+        EOF
+        databricks repos update "$(repo_stg_path)" --branch "$branch"
+      env:
+        DATABRICKS_HOST: $(STG_DEPLOYMENT_TARGET_URL)
+        DATABRICKS_TOKEN: $(STG_DEPLOYMENT_TARGET_TOKEN)
+      displayName: "Update Databricks Repo (STAGING)"
+
+#-------------------------------------------
+# DEPLOY TO PROD
+#-------------------------------------------
+- stage: Deploy_PROD
+  displayName: "Deploy to PROD Database"
+  dependsOn: Deploy_STAGING
+  jobs:
+  - job: deploy_prod
+    pool:
+      vmImage: ubuntu-latest
+    steps:
+    - checkout: self
+    - task: UsePythonVersion@0
+      inputs:
+        versionSpec: '$(python.version)'
+    - script: pip install databricks-cli
+      displayName: "Install Databricks CLI"
+    - script: |
+        branch=$(Build.SourceBranchName)
+        databricks configure --token <<EOF
+        $(prod_token)
+        EOF
+        databricks repos update "$(repo_prod_path)" --branch "$branch"
+      env:
+        DATABRICKS_HOST: $(PROD_DEPLOYMENT_TARGET_URL)
+        DATABRICKS_TOKEN: $(PROD_DEPLOYMENT_TARGET_TOKEN)
+      displayName: "Update Databricks Repo (PROD)"
