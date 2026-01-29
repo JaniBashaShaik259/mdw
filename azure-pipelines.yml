@@ -56,10 +56,8 @@ stages:
       displayName: "Install Databricks CLI"
     - script: |
         branch=$(Build.SourceBranchName)
-        databricks configure --token <<EOF
-        $(dev_token)
-        EOF
-        databricks repos update "$(repo_dev_path)" --branch "$branch"
+        echo "Deploying branch: $branch"
+         databricks repos update "$(repo_dev_path)" --branch "$branch"
       env:
         DATABRICKS_HOST: $(DEV_DEPLOYMENT_TARGET_URL)
         DATABRICKS_TOKEN: $(DEV_DEPLOYMENT_TARGET_TOKEN)
