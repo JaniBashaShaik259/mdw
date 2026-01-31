@@ -9,7 +9,7 @@ trigger:
 variables:
 - group: databricks_variables
 - name: repo_dev_path
-  value: /Workspace/Users/janibashashaik917@gmail.com/DEV-Databricks-CICID-GitRepo
+  value: /Repos/janibashashaik917@gmail.com/DEV-Databricks-CICID-GitRepo
 - name: repo_stg_path
   value: /Workspace/Users/janibashashaik917@gmail.com/STG-Databricks-CICID-GitRepo
 - name: repo_prod_path
