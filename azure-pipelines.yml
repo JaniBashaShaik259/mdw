@@ -11,9 +11,9 @@ variables:
 - name: repo_dev_path
   value: /Repos/janibashashaik917@gmail.com/DEV-Databricks-CICID-GitRepo
 - name: repo_stg_path
-  value: /Workspace/Users/janibashashaik917@gmail.com/STG-Databricks-CICID-GitRepo
+  value: /Repos/shaikjanibasha917@gmail.com/STG-Databricks-CICID-GitRepo
 - name: repo_prod_path
-  value: /Workspace/Users/janibashashaik917@gmail.com/PROD-Databricks-CICID-GitRepo
+  value: /Repos/janibashashaik917@gmail.com/PROD-Databricks-CICID-GitRepo
 - name: python.version
   value: '3.10'
 
@@ -82,10 +82,8 @@ stages:
       displayName: "Install Databricks CLI"
     - script: |
         branch=$(Build.SourceBranchName)
-        databricks configure --token <<EOF
-        $(stg_token)
-        EOF
-        databricks repos update "$(repo_stg_path)" --branch "$branch"
+        echo "Deploying branch: $branch"
+        databricks repos update --path "$(repo_stg_path)" --branch "$branch"
       env:
         DATABRICKS_HOST: $(STG_DEPLOYMENT_TARGET_URL)
         DATABRICKS_TOKEN: $(STG_DEPLOYMENT_TARGET_TOKEN)
@@ -110,10 +108,8 @@ stages:
       displayName: "Install Databricks CLI"
     - script: |
         branch=$(Build.SourceBranchName)
-        databricks configure --token <<EOF
-        $(prod_token)
-        EOF
-        databricks repos update "$(repo_prod_path)" --branch "$branch"
+        echo "Deploying branch: $branch"
+        databricks repos update --path "$(repo_prod_path)" --branch "$branch"
       env:
         DATABRICKS_HOST: $(PROD_DEPLOYMENT_TARGET_URL)
         DATABRICKS_TOKEN: $(PROD_DEPLOYMENT_TARGET_TOKEN)
